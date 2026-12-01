@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="대학생 캠퍼스 라이프 감성으로 알아보는 오늘의 노래 장르 및 플레이리스트 추천 테스트" />
+  <title>오늘의 노래 추천 | 캠퍼스 음악 취향 테스트</title>
+  <style>
+    :root {
+      --bg-gradient-1: #eef2ff;
+      --bg-gradient-2: #fdf2f8;
+      --bg-gradient-3: #ecfeff;
+      --card-bg: rgba(255, 255, 255, 0.88);
+      --card-border: rgba(255, 255, 255, 0.75);
+      --text-primary: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-soft: rgba(99, 102, 241, 0.1);
+      --option-bg: #ffffff;
+      --option-border: #e5e7eb;
+      --option-hover-bg: #f5f3ff;
+      --option-hover-border: #a5b4fc;
+      --badge-bg: #f3f4f6;
+      --song-card-bg: #f9fafb;
+      --shadow: 0 20px 45px -15px rgba(31, 41, 55, 0.14);
+      --radius-xl: 24px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-gradient-1: #0f172a;
+        --bg-gradient-2: #1e1b4b;
+        --bg-gradient-3: #111827;
+        --card-bg: rgba(30, 41, 59, 0.88);
+        --card-border: rgba(148, 163, 184, 0.18);
+        --text-primary: #f8fafc;
+        --text-secondary: #cbd5e1;
+        --text-muted: #94a3b8;
+        --accent: #818cf8;
+        --accent-hover: #6366f1;
+        --accent-soft: rgba(129, 140, 248, 0.16);
+        --option-bg: rgba(15, 23, 42, 0.65);
+        --option-border: rgba(148, 163, 184, 0.22);
+        --option-hover-bg: rgba(99, 102, 241, 0.18);
+        --option-hover-border: #818cf8;
+        --badge-bg: rgba(148, 163, 184, 0.14);
+        --song-card-bg: rgba(15, 23, 42, 0.6);
+        --shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.55);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
+      color: var(--text-primary);
+      background: linear-gradient(135deg, var(--bg-gradient-1) 0%, var(--bg-gradient-2) 50%, var(--bg-gradient-3) 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      line-height: 1.55;
+      word-break: keep-all;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      padding: 32px 24px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s ease;
+    }
+
+    @media (min-width: 480px) {
+      .app-container {
+        padding: 40px 36px;
+      }
+    }
+
+    .screen {
+      display: none;
+      animation: fadeSlideIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* 시작 화면 */
+    .start-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    .hero-emoji {
+      font-size: 3.4rem;
+      margin-bottom: 12px;
+      display: inline-block;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .start-title {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 12px;
+      line-height: 1.28;
+    }
+
+    .start-desc {
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+      margin-bottom: 26px;
+    }
+
+    .genre-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 30px;
+    }
+
+    .genre-pill {
+      background: var(--badge-bg);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .start-wrap {
+      text-align: center;
+    }
+
+    /* 버튼 공통 */
+    .btn-primary {
+      width: 100%;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      padding: 16px 24px;
+      border-radius: var(--radius-lg);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 10px 22px -8px rgba(99, 102, 241, 0.55);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      border: 1.5px solid var(--option-border);
+      background: var(--option-bg);
+      color: var(--text-primary);
+      font-size: 0.98rem;
+      font-weight: 700;
+      padding: 14px 20px;
+      border-radius: var(--radius-lg);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      background: var(--option-hover-bg);
+    }
+
+    /* 질문 화면 */
+    .quiz-header {
+      margin-bottom: 24px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--badge-bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 20%;
+      background: linear-gradient(90deg, #6366f1, #ec4899);
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .question-situation {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--badge-bg);
+      padding: 4px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .question-text {
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.4;
+      margin-bottom: 22px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--option-bg);
+      border: 1.5px solid var(--option-border);
+      border-radius: var(--radius-lg);
+      padding: 15px 18px;
+      color: var(--text-primary);
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      line-height: 1.45;
+    }
+
+    .option-btn:hover {
+      background: var(--option-hover-bg);
+      border-color: var(--option-hover-border);
+      transform: translateX(3px);
+    }
+
+    .option-btn:active {
+      transform: scale(0.99);
+    }
+
+    .option-index {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    /* 결과 화면 */
+    .result-top {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .result-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .result-emoji {
+      font-size: 3.3rem;
+      margin: 6px 0 8px;
+      display: block;
+    }
+
+    .result-genre-tag {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+
+    .result-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+      line-height: 1.3;
+    }
+
+    .result-desc {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      background: var(--song-card-bg);
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      text-align: left;
+      margin-bottom: 20px;
+      border: 1px solid var(--option-border);
+    }
+
+    .playlist-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .playlist-title {
+      font-size: 1rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .playlist-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .song-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .song-item {
+      background: var(--song-card-bg);
+      border: 1px solid var(--option-border);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .song-disc {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .song-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .song-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .song-artist {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .song-comment {
+      font-size: 0.78rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* 장르별 점수 미니 바 */
+    .score-breakdown {
+      background: var(--song-card-bg);
+      border: 1px solid var(--option-border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      margin-bottom: 22px;
+    }
+
+    .breakdown-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px 14px;
+    }
+
+    .breakdown-item {
+      font-size: 0.82rem;
+    }
+
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .mini-bar {
+      height: 6px;
+      background: var(--badge-bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .mini-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    .action-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #111827;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <main class="app-container" aria-live="polite">
+    <!-- 1. 시작 화면 -->
+    <section id="start-screen" class="screen active start-wrap">
+      <div class="start-badge">🎧 CAMPUS PLAYLIST TEST</div>
+      <div class="hero-emoji" aria-hidden="true">🎵</div>
+      <h1 class="start-title">오늘의 노래 추천</h1>
+      <p class="start-desc">
+        지금 내 캠퍼스 텐션과 기분에 딱 맞는<br />
+        인생 플레이리스트 장르를 5가지 질문으로 찾아드려요!
+      </p>
+      <div class="genre-pills" aria-label="추천 가능한 장르 목록">
+        <span class="genre-pill">🔥 K-POP</span>
+        <span class="genre-pill">🌸 J-POP</span>
+        <span class="genre-pill">🌙 발라드</span>
+        <span class="genre-pill">🗽 POP</span>
+      </div>
+      <button type="button" id="start-btn" class="btn-primary">
+        테스트 시작하기 <span>→</span>
+      </button>
+    </section>
+
+    <!-- 2. 질문 화면 -->
+    <section id="quiz-screen" class="screen">
+      <div class="quiz-header">
+        <div class="progress-meta">
+          <span id="progress-text">질문 1 / 5</span>
+          <span id="progress-percent">20%</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="20" id="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <span class="question-situation" id="question-situation">캠퍼스 라이프</span>
+      <h2 class="question-text" id="question-text">질문 내용이 여기에 표시됩니다.</h2>
+      <div class="options-list" id="options-list"></div>
+    </section>
+
+    <!-- 3. 결과 화면 -->
+    <section id="result-screen" class="screen">
+      <div class="result-top">
+        <div class="result-label">오늘 당신의 이어폰을 책임질 장르는</div>
+        <span class="result-emoji" id="result-emoji" aria-hidden="true">🎧</span>
+        <div>
+          <span class="result-genre-tag" id="result-genre-tag">K-POP</span>
+        </div>
+        <h2 class="result-title" id="result-title">유형 타이틀</h2>
+      </div>
+
+      <p class="result-desc" id="result-desc">유형 설명이 들어갑니다.</p>
+
+      <div class="playlist-header">
+        <h3 class="playlist-title">🎶 오늘의 추천 트랙</h3>
+        <span class="playlist-sub">지금 바로 재생 각!</span>
+      </div>
+      <div class="song-list" id="song-list"></div>
+
+      <div class="score-breakdown">
+        <div class="breakdown-title">📊 오늘의 장르별 취향 지수</div>
+        <div class="breakdown-grid" id="breakdown-grid"></div>
+      </div>
+
+      <div class="action-buttons">
+        <button type="button" id="share-btn" class="btn-secondary">
+          📋 결과 텍스트 복사하기
+        </button>
+        <button type="button" id="restart-btn" class="btn-primary">
+          🔄 새로운 질문으로 다시 시작하기
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status">결과가 클립보드에 복사되었습니다!</div>
+
+  <script>
+    // 1. 12개의 대학생 공감 질문 풀 (매번 5개 무작위 출제)
+    const QUESTION_POOL = [
+      {
+        situation: "⏰ 오전 8시 30분, 1교시 등굣길",
+        question: "지각 위기! 강의실까지 전력 질주할 때 이어폰에서 나와야 할 노래는?",
+        options: [
+          { text: "심장 박동수랑 똑같은 강렬한 비트와 떼창 훅!", genre: "KPOP" },
+          { text: "마치 청춘 애니메이션 오프닝 주인공처럼 달리는 질주감 밴드 사운드", genre: "JPOP" },
+          { text: "뛰는 건 포기했다... 아침 공기와 어울리는 잔잔한 피아노 선율", genre: "BALLAD" },
+          { text: "뉴욕 거리를 걷는 듯 쿨하고 리드미컬한 그루브 팝", genre: "POP" }
+        ]
+      },
+      {
+        situation: "☕ 점심 먹고 찾아온 2시간 공강",
+        question: "캠퍼스 잔디밭이나 카페 창가에 앉아 멍 때릴 때 끌리는 분위기는?",
+        options: [
+          { text: "요즘 숏폼에서 핫한 신곡 챌린지 멜로디 흥얼거리기", genre: "KPOP" },
+          { text: "햇살에 반짝이는 몽글몽글하고 청량한 시티팝·어쿠스틱", genre: "JPOP" },
+          { text: "조용히 눈 감고 가사 하나하나 곱씹게 되는 감성 보컬", genre: "BALLAD" },
+          { text: "카페 플레이리스트에 나올 법한 세련되고 칠(Chill)한 R&B 팝", genre: "POP" }
+        ]
+      },
+      {
+        situation: "💻 시험 기간 새벽 2시, 카공·과제 중",
+        question: "과제 마감 4시간 전! 졸음을 쫓아내고 집중력을 끌어올리는 치트키는?",
+        options: [
+          { text: "내적 댄스 유발하는 에너지 폭발 아이돌 댄스곡", genre: "KPOP" },
+          { text: "머릿속이 맑아지는 멜로디컬하고 속도감 있는 J-ROCK", genre: "JPOP" },
+          { text: "새벽 감성 충전하면서 차분하게 집중하는 애절한 발라드", genre: "BALLAD" },
+          { text: "가사가 잘 안 들려서 작업 효율이 수직 상승하는 트렌디 팝", genre: "POP" }
+        ]
+      },
+      {
+        situation: "🌧️ 오후 수업 끝났는데 갑자기 비가 내린다",
+        question: "우산 쓰고 집으로 돌아가는 길, 오늘 내 기분을 대변하는 사운드는?",
+        options: [
+          { text: "비 오는 날 오히려 텐션 올려주는 청량·파워풀 댄스 트랙", genre: "KPOP" },
+          { text: "비 냄새와 어우러지는 서정적이고 아련한 일본 인디 감성", genre: "JPOP" },
+          { text: "비 오는 날엔 국룰! 빗소리와 찰떡인 이별·위로 발라드", genre: "BALLAD" },
+          { text: "창밖 빗방울을 영화 한 장면처럼 만들어주는 몽환적 신스팝", genre: "POP" }
+        ]
+      },
+      {
+        situation: "🍻 동기들과 오랜만에 뭉친 저녁 약속",
+        question: "노래방에 가거나 펍에서 분위기를 띄울 때 내가 고르는 필승 곡은?",
+        options: [
+          { text: "전주만 나와도 다 같이 일어나서 포인트 안무 추는 국민 히트곡", genre: "KPOP" },
+          { text: "아는 사람끼리 눈 마주치며 열창하게 되는 명곡 OST", genre: "JPOP" },
+          { text: "분위기 잡혔을 때 고음 한 방으로 모두를 집중시키는 명품 발라드", genre: "BALLAD" },
+          { text: "리듬에 몸을 맡기고 자연스럽게 떼창할 수 있는 글로벌 히트 팝", genre: "POP" }
+        ]
+      },
+      {
+        situation: "🚌 왕복 2시간 통학 버스·지하철 안",
+        question: "창밖 풍경을 바라보며 나만의 세계로 빠져들 때 고르는 플레이리스트는?",
+        options: [
+          { text: "최애의 칼군무와 무대 영상이 머릿속에 자동 재생되는 퍼포먼스 곡", genre: "KPOP" },
+          { text: "전철 창밖 노을이 영화 엔딩 크레딧처럼 보이는 감성 밴드곡", genre: "JPOP" },
+          { text: "하루의 피로를 따뜻하게 토닥여주는 담백한 어쿠스틱 발라드", genre: "BALLAD" },
+          { text: "이어폰 끼는 순간 나만의 런웨이가 펼쳐지는 당당한 업템포 팝", genre: "POP" }
+        ]
+      },
+      {
+        situation: "📢 조별 과제 발표 10분 전",
+        question: "떨리는 마음을 진정시키고 자신감을 풀충전하기 위해 듣는 노래는?",
+        options: [
+          { text: "'내가 제일 잘나가' 마인드를 심어주는 당당하고 힙한 걸·보이그룹 곡", genre: "KPOP" },
+          { text: "주인공 버프를 받은 것처럼 용기가 솟아나는 희망찬 멜로디", genre: "JPOP" },
+          { text: "심박수를 차분하게 가라앉혀 주는 잔잔한 피아노·현악 선율", genre: "BALLAD" },
+          { text: "긴장감을 여유로운 바이브로 바꿔주는 쿨한 해외 아티스트 곡", genre: "POP" }
+        ]
+      },
+      {
+        situation: "🌸 축제 시즌, 활기찬 캠퍼스 중앙광장",
+        question: "캠퍼스 축제 부스를 구경하며 가장 듣고 싶은 무대 사운드는?",
+        options: [
+          { text: "떼창과 응원법이 울려 퍼지는 화려한 K-POP 메인 스테이지", genre: "KPOP" },
+          { text: "시원한 밤바람과 함께 즐기는 청량한 밴드 라이브 사운드", genre: "JPOP" },
+          { text: "노을 질 무렵 감성 폭발하는 실력파 보컬리스트의 라이브", genre: "BALLAD" },
+          { text: "페스티벌에 온 것처럼 자유롭게 몸을 흔드는 트로피컬·일렉트로 팝", genre: "POP" }
+        ]
+      },
+      {
+        situation: "🏋️ 공강 시간을 활용한 헬스장·러닝 타임",
+        question: "운동 효율을 200% 끌어올리기 위해 재생 목록 맨 위에 두는 곡은?",
+        options: [
+          { text: "강렬한 베이스와 랩 파트가 아드레날린을 터뜨리는 댄스·힙합 트랙", genre: "KPOP" },
+          { text: "지칠 때마다 한 걸음 더 내딛게 만드는 박진감 넘치는 록 사운드", genre: "JPOP" },
+          { text: "가벼운 산책이나 스트레칭에 어울리는 편안하고 포근한 템포", genre: "BALLAD" },
+          { text: "러닝 크루 플레이리스트에 꼭 들어가는 경쾌한 비트 팝", genre: "POP" }
+        ]
+      },
+      {
+        situation: "🗓️ 모든 시험이 끝난 종강 날 오후",
+        question: "해방감을 만끽하며 교문을 나서는 순간 머릿속에 울려 퍼지는 BGM은?",
+        options: [
+          { text: "오늘 밤 주인공은 나야 나! 텐션 최고조 파티 무드 K-POP", genre: "KPOP" },
+          { text: "새로운 계절의 시작을 알리는 상쾌하고 설레는 청춘 사운드", genre: "JPOP" },
+          { text: "한 학기 동안 고생한 나에게 건네는 따뜻하고 뭉클한 위로송", genre: "BALLAD" },
+          { text: "어디론가 훌쩍 여행을 떠나고 싶게 만드는 자유로운 드라이브 팝", genre: "POP" }
+        ]
+      },
+      {
+        situation: "🌙 아무 생각 없이 산책하고 싶은 늦은 밤",
+        question: "조용한 캠퍼스나 동네 산책로를 걸을 때 가장 먼저 손이 가는 곡은?",
+        options: [
+          { text: "밤공기와 잘 어울리는 세련되고 몽환적인 콘셉트의 수록곡", genre: "KPOP" },
+          { text: "새벽 공기의 투명함을 닮은 섬세한 기타 리프와 보컬", genre: "JPOP" },
+          { text: "혼자만의 생각에 깊게 잠기게 만드는 진심 어린 가사의 발라드", genre: "BALLAD" },
+          { text: "도시의 야경과 완벽하게 어우러지는 감각적인 미드템포 팝", genre: "POP" }
+        ]
+      },
+      {
+        situation: "🎧 새로운 플레이리스트를 디깅할 때",
+        question: "내가 한 번 꽂히면 무한 반복하게 되는 노래의 결정적 매력 포인트는?",
+        options: [
+          { text: "중독성 강한 후렴구와 세련된 사운드 디자인, 퍼포먼스 시너지", genre: "KPOP" },
+          { text: "드라마틱하게 고조되는 코드 진행과 벅차오르는 멜로디 라인", genre: "JPOP" },
+          { text: "목소리 하나만으로 공기를 바꾸는 호소력과 깊은 여운", genre: "BALLAD" },
+          { text: "군더더기 없이 깔끔한 비트와 세련된 보컬 톤의 조화", genre: "POP" }
+        ]
+      }
+    ];
+
+    // 2. 4가지 장르 결과 데이터 (유형 설명 + 추천 곡 3개)
+    const GENRE_RESULTS = {
+      KPOP: {
+        tag: "K-POP",
+        emoji: "🔥",
+        color: "#ec4899",
+        title: "텐션 풀충전! 캠퍼스 에너지 부스터",
+        description:
+          "오늘 당신에게는 지루한 일상을 단숨에 깨워줄 강렬한 비트와 중독성 있는 멜로디가 필요해요! 트렌디한 사운드와 에너지 넘치는 보컬이 오늘 하루의 집중력과 기분을 최고치로 끌어올려 줄 거예요.",
+        songs: [
+          { title: "Supernova", artist: "aespa", comment: "등굣길 발걸음을 런웨이로 만드는 압도적 비트" },
+          { title: "고민중독", artist: "QWER", comment: "캠퍼스 청춘 텐션을 그대로 담은 경쾌한 에너지" },
+          { title: "HEYA (해야)", artist: "IVE (아이브)", comment: "나른한 공강 시간을 단번에 깨우는 중독적 훅" }
+        ]
+      },
+      JPOP: {
+        tag: "J-POP",
+        emoji: "🌸",
+        color: "#0ea5e9",
+        title: "청춘 영화 주인공! 감성 질주러",
+        description:
+          "오늘 당신의 마음속에는 맑은 하늘과 시원한 바람 같은 청량함이 가득해요! 벅차오르는 밴드 사운드와 섬세한 멜로디가 평범한 캠퍼스의 하루를 한 편의 청춘 영화처럼 만들어 줄 거예요.",
+        songs: [
+          { title: "夜に駆ける (밤을 달리다)", artist: "YOASOBI", comment: "지루한 통학길도 순식간에 지나가는 속도감" },
+          { title: "怪獣の花唄 (괴수의 꽃노래)", artist: "Vaundy", comment: "속이 뻥 뚫리는 시원한 후렴구와 청춘 바이브" },
+          { title: "Subtitle", artist: "Official髭男dism", comment: "마음속 깊은 곳까지 따뜻하게 울리는 명품 멜로디" }
+        ]
+      },
+      BALLAD: {
+        tag: "발라드",
+        emoji: "🌙",
+        color: "#8b5cf6",
+        title: "여운과 위로가 필요한 감성 리스너",
+        description:
+          "바쁜 학업과 일상 속에서 잠시 숨을 고르고 싶은 오늘! 화려한 비트보다는 진심이 담긴 가사와 따뜻한 보컬 선율이 당신의 하루를 다정하게 안아주고 깊은 여운을 남겨줄 거예요.",
+        songs: [
+          { title: "에피소드", artist: "이무진", comment: "설레는 캠퍼스 로망과 담백한 보컬의 완벽한 조화" },
+          { title: "헤어지자 말해요", artist: "박재정", comment: "감성에 푹 젖고 싶을 때 꺼내 듣는 정통 발라드" },
+          { title: "밤편지", artist: "아이유 (IU)", comment: "하루를 차분히 마무리하게 해주는 포근한 자장가" }
+        ]
+      },
+      POP: {
+        tag: "POP",
+        emoji: "🗽",
+        color: "#10b981",
+        title: "여유롭고 쿨한 캠퍼스 무드 메이커",
+        description:
+          "어디서든 나만의 리듬과 여유를 잃지 않는 감각적인 당신! 세련된 그루브와 기분 좋은 팝 사운드가 카페에서의 과제 시간도, 혼자 걷는 산책길도 가장 힙한 순간으로 바꿔줄 거예요.",
+        songs: [
+          { title: "Espresso", artist: "Sabrina Carpenter", comment: "아이스 아메리카노처럼 톡 쏘고 쿨한 기분 전환 트랙" },
+          { title: "Cruel Summer", artist: "Taylor Swift", comment: "답답한 마음을 시원하게 날려버리는 신스팝 명곡" },
+          { title: "Off My Face", artist: "Justin Bieber", comment: "공강 시간 이어폰 끼고 멍 때리기 좋은 감미로운 팝" }
+        ]
+      }
+    };
+
+    const GENRE_ORDER = ["KPOP", "JPOP", "BALLAD", "POP"];
+    const TOTAL_QUESTIONS = 5;
+
+    // 상태 변수
+    let selectedQuestions = [];
+    let currentIndex = 0;
+    let scores = { KPOP: 0, JPOP: 0, BALLAD: 0, POP: 0 };
+    let answerHistory = []; // 동점 처리를 위해 선택한 장르 순서 기록
+    let currentResultGenre = null;
+
+    // DOM 요소
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultScreen = document.getElementById("result-screen");
+
+    const startBtn = document.getElementById("start-btn");
+    const restartBtn = document.getElementById("restart-btn");
+    const shareBtn = document.getElementById("share-btn");
+
+    const progressText = document.getElementById("progress-text");
+    const progressPercent = document.getElementById("progress-percent");
+    const progressBar = document.getElementById("progress-bar");
+    const progressFill = document.getElementById("progress-fill");
+    const questionSituation = document.getElementById("question-situation");
+    const questionText = document.getElementById("question-text");
+    const optionsList = document.getElementById("options-list");
+
+    const resultEmoji = document.getElementById("result-emoji");
+    const resultGenreTag = document.getElementById("result-genre-tag");
+    const resultTitle = document.getElementById("result-title");
+    const resultDesc = document.getElementById("result-desc");
+    const songList = document.getElementById("song-list");
+    const breakdownGrid = document.getElementById("breakdown-grid");
+    const toast = document.getElementById("toast");
+
+    // 배열 무작위 셔플 (Fisher-Yates)
+    function shuffleArray(array) {
+      const copied = [...array];
+      for (let i = copied.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copied[i], copied[j]] = [copied[j], copied[i]];
+      }
+      return copied;
+    }
+
+    // 화면 전환
+    function showScreen(targetScreen) {
+      [startScreen, quizScreen, resultScreen].forEach((screen) => {
+        screen.classList.remove("active");
+      });
+      targetScreen.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // 테스트 시작 및 초기화
+    function startQuiz() {
+      scores = { KPOP: 0, JPOP: 0, BALLAD: 0, POP: 0 };
+      answerHistory = [];
+      currentIndex = 0;
+      currentResultGenre = null;
+
+      // 12개 질문 풀에서 무작위 5개 추출 + 각 질문의 선택지 순서도 무작위 섞기
+      selectedQuestions = shuffleArray(QUESTION_POOL)
+        .slice(0, TOTAL_QUESTIONS)
+        .map((q) => ({
+          ...q,
+          options: shuffleArray(q.options)
+        }));
+
+      renderQuestion();
+      showScreen(quizScreen);
+    }
+
+    // 현재 질문 렌더링
+    function renderQuestion() {
+      const currentQ = selectedQuestions[currentIndex];
+      const step = currentIndex + 1;
+      const percent = Math.round((step / TOTAL_QUESTIONS) * 100);
+
+      progressText.textContent = `질문 ${step} / ${TOTAL_QUESTIONS}`;
+      progressPercent.textContent = `${percent}%`;
+      progressFill.style.width = `${percent}%`;
+      progressBar.setAttribute("aria-valuenow", String(percent));
+
+      questionSituation.textContent = currentQ.situation;
+      questionText.textContent = currentQ.question;
+
+      optionsList.innerHTML = "";
+      const labels = ["A", "B", "C", "D"];
+
+      currentQ.options.forEach((option, idx) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "option-btn";
+        button.innerHTML = `
+          <span class="option-index">${labels[idx]}</span>
+          <span>${option.text}</span>
+        `;
+        button.addEventListener("click", () => handleSelectOption(option.genre));
+        optionsList.appendChild(button);
+      });
+    }
+
+    // 선택지 클릭 처리
+    function handleSelectOption(genre) {
+      scores[genre] += 1;
+      answerHistory.push(genre);
+
+      if (currentIndex + 1 < TOTAL_QUESTIONS) {
+        currentIndex += 1;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    // 최종 장르 계산 (동점 처리 포함)
+    function calculateWinnerGenre() {
+      const maxScore = Math.max(...Object.values(scores));
+      const tiedGenres = GENRE_ORDER.filter((genre) => scores[genre] === maxScore);
+
+      if (tiedGenres.length === 1) {
+        return tiedGenres[0];
+      }
+
+      // 동점인 경우: 가장 최근(마지막)에 선택한 답변의 장르를 우선 선택
+      for (let i = answerHistory.length - 1; i >= 0; i--) {
+        if (tiedGenres.includes(answerHistory[i])) {
+          return answerHistory[i];
+        }
+      }
+
+      return tiedGenres[0];
+    }
+
+    // 결과 화면 렌더링
+    function showResult() {
+      const winnerKey = calculateWinnerGenre();
+      currentResultGenre = winnerKey;
+      const result = GENRE_RESULTS[winnerKey];
+
+      resultEmoji.textContent = result.emoji;
+      resultGenreTag.textContent = result.tag;
+      resultGenreTag.style.backgroundColor = result.color;
+      resultTitle.textContent = result.title;
+      resultDesc.textContent = result.description;
+
+      // 추천 노래 목록 렌더링
+      songList.innerHTML = "";
+      result.songs.forEach((song, idx) => {
+        const item = document.createElement("div");
+        item.className = "song-item";
+        item.innerHTML = `
+          <div class="song-disc" style="background:${result.color}">${idx + 1}</div>
+          <div class="song-info">
+            <div class="song-name">${song.title}</div>
+            <div class="song-artist">${song.artist}</div>
+            <div class="song-comment">${song.comment}</div>
+          </div>
+        `;
+        songList.appendChild(item);
+      });
+
+      // 장르별 점수 분포 렌더링
+      breakdownGrid.innerHTML = "";
+      GENRE_ORDER.forEach((key) => {
+        const meta = GENRE_RESULTS[key];
+        const count = scores[key];
+        const pct = Math.round((count / TOTAL_QUESTIONS) * 100);
+
+        const item = document.createElement("div");
+        item.className = "breakdown-item";
+        item.innerHTML = `
+          <div class="breakdown-row">
+            <span>${meta.emoji} ${meta.tag}</span>
+            <span>${pct}%</span>
+          </div>
+          <div class="mini-bar">
+            <div class="mini-fill" style="width:${pct}%; background:${meta.color};"></div>
+          </div>
+        `;
+        breakdownGrid.appendChild(item);
+      });
+
+      showScreen(resultScreen);
+    }
+
+    // 결과 텍스트 복사 기능
+    function copyResultText() {
+      if (!currentResultGenre) return;
+      const result = GENRE_RESULTS[currentResultGenre];
+      const songLines = result.songs
+        .map((s, i) => `${i + 1}. ${s.title} - ${s.artist}`)
+        .join("\n");
+
+      const shareText = `[오늘의 노래 추천 테스트]\n내 오늘의 추천 장르: ${result.emoji} ${result.tag} (${result.title})\n\n🎶 추천 트랙\n${songLines}`;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareText).then(showToast).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+
+      function fallbackCopy() {
+        const textarea = document.createElement("textarea");
+        textarea.value = shareText;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand("copy");
+          showToast();
+        } catch (e) {
+          showToast("복사에 실패했습니다. 직접 선택해 복사해 주세요.");
+        }
+        document.body.removeChild(textarea);
+      }
+    }
+
+    function showToast(message) {
+      toast.textContent = message || "결과가 클립보드에 복사되었습니다!";
+      toast.classList.add("show");
+      setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2200);
+    }
+
+    // 이벤트 바인딩
+    startBtn.addEventListener("click", startQuiz);
+    restartBtn.addEventListener("click", startQuiz);
+    shareBtn.addEventListener("click", copyResultText);
+  </script>
+</body>
+</html>
